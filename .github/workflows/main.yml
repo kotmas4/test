@@ -1,4 +1,4 @@
-name: Build and Test on macOS
+name: Test My macOS Builds
 
 on: [push, workflow_dispatch]
 
@@ -6,26 +6,17 @@ jobs:
   test-mac:
     strategy:
       matrix:
-        # Актуальные образы macOS: Apple Silicon (macos-15) и Intel (macos-15-intel)
-        os: [macos-15, macos-15-intel]
+        include:
+          - os: macos-15
+            file: ConsoleUI-mac-arm
+          - os: macos-15-intel
+            file: ConsoleUI-mac-intel
     runs-on: ${{ matrix.os }}
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Скачиваем Lune для macOS
+      - name: Запускаем мой бинарник на настоящем macOS
         run: |
-          if [[ "${{ matrix.os }}" == "macos-15" ]]; then
-            ARCH="aarch64"
-          else
-            ARCH="x86_64"
-          fi
-          curl -L "https://github.com{ARCH}.zip" -o lune.zip
-          unzip lune.zip
-          chmod +x lune
-
-      - name: Собираем и запускаем ConsoleUI
-        run: |
-          ./lune build ConsoleUi.luau --output ConsoleUI-mac
-          chmod +x ConsoleUI-mac
-          perl -e 'alarm 3; exec @ARGV' bash -c 'printf "2\nb\n" | ./ConsoleUI-mac' || true
+          chmod +x ./${{ matrix.file }}
+          perl -e 'alarm 3; exec @ARGV' bash -c 'printf "2\nb\n" | ./${{ matrix.file }}' || true
