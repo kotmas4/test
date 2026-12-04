@@ -6,8 +6,8 @@ jobs:
   test-mac:
     strategy:
       matrix:
-        # Запустит проверку сразу на двух архитектурах macOS: Apple Silicon и Intel
-        os: [macos-14, macos-13]
+        # Актуальные образы macOS: Apple Silicon (macos-15) и Intel (macos-15-intel)
+        os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -15,7 +15,7 @@ jobs:
 
       - name: Скачиваем Lune для macOS
         run: |
-          if [[ "${{ matrix.os }}" == "macos-14" ]]; then
+          if [[ "${{ matrix.os }}" == "macos-15" ]]; then
             ARCH="aarch64"
           else
             ARCH="x86_64"
@@ -24,9 +24,8 @@ jobs:
           unzip lune.zip
           chmod +x lune
 
-      - name: Собираем и проверяем запуск ConsoleUI
+      - name: Собираем и запускаем ConsoleUI
         run: |
           ./lune build ConsoleUi.luau --output ConsoleUI-mac
           chmod +x ConsoleUI-mac
-          # Подаём программе нажатие "2", затем "b", затем Ctrl+C (таймаут), чтобы проверить вывод меню
-          printf "2\nb\n" | timeout 3 ./ConsoleUI-mac || true
+          perl -e 'alarm 3; exec @ARGV' bash -c 'printf "2\nb\n" | ./ConsoleUI-mac' || true
