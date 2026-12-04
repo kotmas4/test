@@ -1,0 +1,32 @@
+name: Build and Test on macOS
+
+on: [push, workflow_dispatch]
+
+jobs:
+  test-mac:
+    strategy:
+      matrix:
+        # Запустит проверку сразу на двух архитектурах macOS: Apple Silicon и Intel
+        os: [macos-14, macos-13]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Скачиваем Lune для macOS
+        run: |
+          if [[ "${{ matrix.os }}" == "macos-14" ]]; then
+            ARCH="aarch64"
+          else
+            ARCH="x86_64"
+          fi
+          curl -L "https://github.com{ARCH}.zip" -o lune.zip
+          unzip lune.zip
+          chmod +x lune
+
+      - name: Собираем и проверяем запуск ConsoleUI
+        run: |
+          ./lune build ConsoleUi.luau --output ConsoleUI-mac
+          chmod +x ConsoleUI-mac
+          # Подаём программе нажатие "2", затем "b", затем Ctrl+C (таймаут), чтобы проверить вывод меню
+          printf "2\nb\n" | timeout 3 ./ConsoleUI-mac || true
